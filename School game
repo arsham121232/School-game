@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 بازی تستی پایه هشتم</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap');
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Vazirmatn', sans-serif;
+  background: linear-gradient(135deg, #fffaf0, #fefcf9);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* کارت اصلی */
+.container {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1), inset 0 0 15px rgba(255,215,0,0.2);
+  border-radius: 25px;
+  padding: 40px;
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  animation: float 4s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-8px); }
+}
+
+h1 {
+  font-size: 26px;
+  background: linear-gradient(90deg, #d4af37, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 25px;
+  font-weight: 700;
+}
+
+.question {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+/* گزینه‌ها */
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+button.option {
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 15px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ffd700, #d4af37);
+  color: #fff;
+  box-shadow: 0 8px 15px rgba(212,175,55,0.4);
+  transition: all 0.3s ease;
+}
+
+button.option:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px rgba(212,175,55,0.6);
+}
+
+.timer {
+  margin-top: 15px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #b8860b;
+}
+
+.result {
+  margin-top: 20px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.status {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #555;
+}
+
+.win {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #d4af37;
+  animation: blink 1s infinite alternate;
+}
+
+@keyframes blink {
+  from {opacity: 1;}
+  to {opacity: 0.5;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎯 بازی تستی پایه هشتم</h1>
+  <div id="question" class="question"></div>
+  <div id="options" class="options"></div>
+  <div class="timer">⏱️ زمان باقی‌مانده: <span id="time">20</span> ثانیه</div>
+  <div id="result" class="result"></div>
+  <div id="status" class="status"></div>
+</div>
+
+<script>
+const questions = [
+  {q:"پایتخت ایران کجاست؟",opts:["تهران","اصفهان","تبریز","شیراز"],a:0},
+  {q:"واحد پول ژاپن چیست؟",opts:["ین","دلار","یورو","پوند"],a:0},
+  {q:"چه کسی شاهنامه را نوشته است؟",opts:["فردوسی","سعدی","مولوی","خیام"],a:0},
+  {q:"خورشید از کدام سمت طلوع می‌کند؟",opts:["شرق","غرب","شمال","جنوب"],a:0},
+  {q:"اولین ماه سال شمسی چیست؟",opts:["فروردین","اردیبهشت","خرداد","دی"],a:0},
+  {q:"بزرگ‌ترین اقیانوس جهان کدام است؟",opts:["آرام","اطلس","هند","منجمد"],a:0},
+  {q:"عدد بعد از ۹ چیست؟",opts:["۱۰","۸","۱۱","۷"],a:0},
+  {q:"کدام حیوان به پادشاه جنگل معروف است؟",opts:["شیر","ببر","فیل","خرس"],a:0},
+  {q:"کدام کشور بیشترین جمعیت را دارد؟",opts:["چین","هند","آمریکا","روسیه"],a:0},
+  {q:"نویسنده کتاب بوف کور کیست؟",opts:["صادق هدایت","سعدی","نیما","حافظ"],a:0},
+  {q:"کدام سیاره نزدیک‌ترین به خورشید است؟",opts:["عطارد","زهره","زمین","مریخ"],a:0},
+  {q:"چه چیزی برای تنفس لازم است؟",opts:["اکسیژن","کربن","نیتروژن","بخار"],a:0},
+  {q:"بلندترین قله جهان چیست؟",opts:["اورست","دماوند","البرز","الوند"],a:0},
+  {q:"کدام پیامبر در کشتی نجات یافت؟",opts:["نوح","ابراهیم","موسی","عیسی"],a:0},
+  {q:"کتاب آسمانی مسلمانان چیست؟",opts:["قرآن","انجیل","تورات","زبور"],a:0},
+  {q:"واحد نیرو چیست؟",opts:["نیوتن","ژول","وات","کولن"],a:0},
+  {q:"عدد پی تقریباً برابر است با؟",opts:["۳.۱۴","۲.۵","۴.۲","۱.۶"],a:0},
+  {q:"کدام حیوان در خواب زمستانی می‌رود؟",opts:["خرس","شیر","ببر","گاو"],a:0},
+  {q:"کدام پیامبر در شکم ماهی بود؟",opts:["یونس","یوسف","عیسی","ابراهیم"],a:0},
+  {q:"چه کسی پیامبر اسلام است؟",opts:["محمد","عیسی","ابراهیم","موسی"],a:0},
+  {q:"در قرآن سوره حمد چند آیه دارد؟",opts:["۷","۵","۶","۸"],a:0},
+  {q:"چه کسی برق را اختراع کرد؟",opts:["ادیسون","نیوتن","تسلا","فارادی"],a:0},
+  {q:"کدام کشور در قاره آفریقاست؟",opts:["مصر","چین","هند","روسیه"],a:0},
+  {q:"عدد ۵ به انگلیسی چیست؟",opts:["five","six","seven","four"],a:0},
+  {q:"زبان رسمی کشور فرانسه چیست؟",opts:["فرانسوی","انگلیسی","آلمانی","اسپانیایی"],a:0},
+  {q:"کدام ماده برای رشد گیاه ضروری است؟",opts:["نور خورشید","برف","سنگ","باد"],a:0},
+  {q:"کدام جانور مهره‌دار نیست؟",opts:["کرم","ماهی","پرنده","مار"],a:0},
+  {q:"نویسنده گلستان کیست؟",opts:["سعدی","حافظ","فردوسی","مولوی"],a:0},
+  {q:"کدام واحد برای جرم است؟",opts:["کیلوگرم","متر","ثانیه","آمپر"],a:0},
+  {q:"کدام حیوان پرواز می‌کند؟",opts:["پرنده","گاو","اسب","مار"],a:0},
+  {q:"چه چیزی باعث باران می‌شود؟",opts:["ابر","خورشید","باد","برف"],a:0},
+  {q:"درخت نخل در کجا رشد می‌کند؟",opts:["بیابان","کوه","دریا","جنگل"],a:0},
+  {q:"در ریاضی مثلث چند ضلع دارد؟",opts:["۳","۴","۵","۶"],a:0},
+  {q:"کدام کشور به سرزمین آفتاب تابان معروف است؟",opts:["ژاپن","چین","کره","تایلند"],a:0},
+  {q:"چه کسی را شاعر می‌گویند؟",opts:["کسی که شعر می‌گوید","نقاش","فیلم‌ساز","نوازنده"],a:0},
+  {q:"کدام جانور دوزیست است؟",opts:["قورباغه","ماهی","پرنده","سگ"],a:0},
+  {q:"چه چیزی از چوب ساخته می‌شود؟",opts:["میز","شیشه","آهن","سنگ"],a:0},
+  {q:"چه رنگی از ترکیب آبی و زرد درست می‌شود؟",opts:["سبز","بنفش","قرمز","قهوه‌ای"],a:0},
+  {q:"کدام عدد اول است؟",opts:["۷","۹","۶","۸"],a:0},
+  {q:"کدام حیوان در آب زندگی می‌کند؟",opts:["ماهی","خرگوش","گربه","فیل"],a:0}
+];
+
+let currentIndex = 0;
+let score = 0;
+let time = 20;
+let timer;
+
+function startTimer() {
+  time = 20;
+  document.getElementById("time").innerText = time;
+  clearInterval(timer);
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("time").innerText = time;
+    if (time <= 0) {
+      clearInterval(timer);
+      score = 0;
+      document.getElementById("result").innerHTML = "⏰ زمان تموم شد! امتیازت صفر شد!";
+      updateStatus();
+      setTimeout(nextQuestion, 2000);
+    }
+  }, 1000);
+}
+
+function showQuestion() {
+  if (score >= 10) {
+    document.getElementById("question").innerHTML = `<div class='win'>🏆 تبریک! برنده شدی!</div>`;
+    document.getElementById("options").innerHTML = "";
+    clearInterval(timer);
+    return;
+  }
+  const q = questions[Math.floor(Math.random() * questions.length)];
+  currentIndex = q;
+  document.getElementById("question").innerText = q.q;
+  const optsDiv = document.getElementById("options");
+  optsDiv.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(i);
+    optsDiv.appendChild(btn);
+  });
+  document.getElementById("result").innerText = "";
+  startTimer();
+}
+
+function checkAnswer(i) {
+  clearInterval(timer);
+  if (i === currentIndex.a) {
+    score++;
+    document.getElementById("result").innerHTML = "✅ درست گفتی!";
+  } else {
+    score = Math.max(0, score - 1);
+    document.getElementById("result").innerHTML = `❌ اشتباه! پاسخ درست: ${currentIndex.opts[currentIndex.a]}`;
+  }
+  updateStatus();
+  setTimeout(nextQuestion, 1500);
+}
+
+function updateStatus() {
+  document.getElementById("status").innerHTML = `امتیاز فعلی: ${score} / 10`;
+}
+
+function nextQuestion() {
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
